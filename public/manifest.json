@@ -1,0 +1,55 @@
+{
+  "name": "شكرًا SOS — قرى الأطفال تونس",
+  "short_name": "شكرًا SOS",
+  "description": "شكرًا لمتبرعي عملية الدينار الواحد: امسح وصل «التبرع الطوعي SOS» واكتشف أثرك. نموذج أولي للهاكاثون، لا يُجمع أي دفع.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#00AEEF",
+  "background_color": "#F8FAFC",
+  "categories": ["education", "social", "charity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "امسح وصل التبرع",
+      "short_name": "المسح",
+      "url": "/#scanner",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "شاهد الأثر الجماعي",
+      "short_name": "الأثر",
+      "url": "/#impact",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
