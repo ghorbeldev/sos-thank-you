@@ -89,19 +89,27 @@ async function checkLimit(scope, value, limit) {
   return rateHit(key, limit);
 }
 
-async function isDuplicate(hash) {
-  const key = `merci:receipt:${hash}`;
+async function isDuplicate(hashes) {
+  const keys = hashes.map((hash) => `merci:receipt:${hash}`);
   if (hasPersistentStore) {
-    const [result] = await redis([
-      ['SET', key, '1', 'EX', RECEIPT_TTL, 'NX'],
-    ]);
-    return result === null;
+    // Toutes les clés d'un même ticket sont mémorisées : une nouvelle photo
+    // du ticket matchera même si l'OCR perd un des champs imprimés.
+    const results = await redis(
+      keys.map((key) => ['SET', key, '1', 'EX', RECEIPT_TTL, 'NX']),
+    );
+    return results.some((result) => result === null);
   }
   pruneMemory();
-  const known = memory.receipts.get(key);
-  if (known && known > Date.now()) return true;
-  memory.receipts.set(key, Date.now() + RECEIPT_TTL * 1000);
-  return false;
+  const now = Date.now();
+  let seen = false;
+  for (const key of keys) {
+    const known = memory.receipts.get(key);
+    if (known && known > now) seen = true;
+  }
+  for (const key of keys) {
+    memory.receipts.set(key, now + RECEIPT_TTL * 1000);
+  }
+  return seen;
 }
 
 async function record(amountMillimes) {
@@ -132,7 +140,7 @@ export async function getImpact() {
   return { added: memory.total / 1000, scans: memory.scans, persistent: false };
 }
 
-export async function submitScan({ amount, hash, source, clientId, ip }) {
+export async function submitScan({ amount, hashes = [], source, clientId, ip }) {
   const limits = LIMITS[source] || LIMITS.photo;
   const clientKey = String(clientId).slice(0, 64);
   const ipKey = hashIp(ip);
@@ -145,7 +153,7 @@ export async function submitScan({ amount, hash, source, clientId, ip }) {
   }
 
   if (source === 'photo') {
-    if (await isDuplicate(hash)) return { status: 'duplicate' };
+    if (await isDuplicate(hashes)) return { status: 'duplicate' };
   }
 
   const amountMillimes = Math.round(amount * 1000);

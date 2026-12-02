@@ -30,8 +30,7 @@ function fnv1a(bytes, offset) {
   return hash.toString(16).padStart(8, '0');
 }
 
-export async function hashReceipt(file) {
-  const bytes = new Uint8Array(await file.arrayBuffer());
+async function digestHex(bytes) {
   if (globalThis.crypto?.subtle) {
     const digest = await crypto.subtle.digest('SHA-256', bytes);
     return Array.from(new Uint8Array(digest), (byte) =>
@@ -44,6 +43,14 @@ export async function hashReceipt(file) {
     fnv1a(bytes, 0xdeadbeef) +
     fnv1a(bytes, 0x9e3779b9)
   );
+}
+
+export async function hashReceipt(file) {
+  return digestHex(new Uint8Array(await file.arrayBuffer()));
+}
+
+export async function hashText(value) {
+  return digestHex(new TextEncoder().encode(String(value || '')));
 }
 
 export function hasSeenReceipt(hash) {
@@ -93,7 +100,7 @@ export async function fetchImpact(signal) {
   }
 }
 
-export async function submitImpact({ amount, source, hash }) {
+export async function submitImpact({ amount, source, hashes = [] }) {
   try {
     const response = await fetch('/api/scan', {
       method: 'POST',
@@ -101,7 +108,7 @@ export async function submitImpact({ amount, source, hash }) {
       body: JSON.stringify({
         amount,
         source,
-        hash: source === 'photo' ? hash : undefined,
+        hashes: source === 'photo' ? hashes : undefined,
         clientId: getClientId(),
       }),
       signal: timeoutSignal(12000),

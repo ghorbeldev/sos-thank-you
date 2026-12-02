@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
 const VIEW_W = 1200;
@@ -414,12 +414,31 @@ export function LivingMosaic({
 }) {
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const explorerRef = useRef(null);
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(null);
 
   useEffect(() => {
-    let frame = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(frame);
+    const node = explorerRef.current;
+    if (!node) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setMounted(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setMounted(true);
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.3, rootMargin: '0px 0px -8% 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   const schoolOrder = 0.8;
@@ -430,7 +449,7 @@ export function LivingMosaic({
   const schoolLit = mounted && pct >= schoolOrder;
 
   return (
-    <div className="mosaic-explorer">
+    <div className="mosaic-explorer" ref={explorerRef}>
       <div className="mosaic-viewport">
         <div className="mosaic-frame">
           <svg

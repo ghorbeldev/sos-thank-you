@@ -43,7 +43,10 @@ export default async function handler(req, res) {
   const amount = Number(body.amount);
   const source = body.source;
   const clientId = String(body.clientId || '');
-  const hash = String(body.hash || '').toLowerCase();
+  const rawHashes = Array.isArray(body.hashes) ? body.hashes : [body.hash];
+  const hashes = rawHashes
+    .map((value) => String(value || '').toLowerCase())
+    .filter(Boolean);
 
   if (!Number.isFinite(amount) || amount < 1 || amount > 100000) {
     res.statusCode = 400;
@@ -60,7 +63,10 @@ export default async function handler(req, res) {
     res.end(JSON.stringify({ error: 'invalidClient' }));
     return;
   }
-  if (source === 'photo' && !SHA256.test(hash)) {
+  if (
+    source === 'photo' &&
+    (hashes.length === 0 || hashes.length > 4 || hashes.some((value) => !SHA256.test(value)))
+  ) {
     res.statusCode = 400;
     res.end(JSON.stringify({ error: 'invalidHash' }));
     return;
@@ -69,7 +75,7 @@ export default async function handler(req, res) {
   try {
     const result = await submitScan({
       amount,
-      hash,
+      hashes,
       source,
       clientId,
       ip: clientIp(req),

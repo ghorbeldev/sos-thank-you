@@ -3,6 +3,7 @@ import { createWorker } from 'tesseract.js';
 const MAX_DIMENSION = 1800;
 const MIN_DIMENSION = 900;
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
+const MAX_DONATION_LINE = 100;
 
 function normalize(value) {
   return value
@@ -29,7 +30,8 @@ function tokenToNumber(raw) {
   return Number.isFinite(value) ? value : null;
 }
 
-const AMOUNT_PATTERN = /\d{1,3}(?:[ \u00A0\u202F]\d{3})*(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?/g;
+const AMOUNT_PATTERN =
+  /(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)(?:[.,]\d{1,3})?/g;
 
 function extractAmount(line) {
   const matches = [...line.matchAll(AMOUNT_PATTERN)];
@@ -37,26 +39,49 @@ function extractAmount(line) {
 
   for (const match of matches) {
     const raw = match[0];
-    const value = tokenToNumber(raw);
-    if (value == null || value < 1 || value > 1000) continue;
+    const compact = raw.replace(/\s/g, '');
+    let value = tokenToNumber(raw);
+    if (value == null) continue;
+
+    // Un entier de 4 chiffres et plus sur une ligne de don est presque toujours
+    // un montant dont l'OCR a perdu le séparateur : « 1000 » = 1,000 DT.
+    if (!/[.,]/.test(compact) && compact.length >= 4) value /= 1000;
+
+    if (!(value >= 1) || value > MAX_DONATION_LINE) continue;
 
     const after = line.slice(match.index + raw.length, match.index + raw.length + 8);
     const before = line.slice(Math.max(0, match.index - 3), match.index);
     const nearCurrency = /dt|dinar/i.test(after) || /dt|dinar/i.test(before);
-    candidates.push({ value, nearCurrency });
+    // Les colonnes monétaires tunisiennes s'écrivent avec 3 décimales ;
+    // les quantités n'en ont pas.
+    const decimals = /[.,](\d{1,3})$/.exec(compact)?.[1].length || 0;
+    candidates.push({ value, nearCurrency, decimals });
   }
 
   if (!candidates.length) return null;
   const withCurrency = candidates.filter((candidate) => candidate.nearCurrency);
   const pool = withCurrency.length ? withCurrency : candidates;
-  return pool[pool.length - 1].value;
+  const bestDecimals = Math.max(...pool.map((candidate) => candidate.decimals));
+  const refined = pool.filter((candidate) => candidate.decimals === bestDecimals);
+  return refined[refined.length - 1].value;
+}
+
+function lastMoneyValue(line) {
+  const matches = [...line.matchAll(AMOUNT_PATTERN)];
+  let value = null;
+  for (const match of matches) {
+    const parsed = tokenToNumber(match[0]);
+    if (parsed == null || parsed < 1 || parsed > 100000) continue;
+    value = parsed;
+  }
+  return value;
 }
 
 function keywordScore(line) {
   const text = normalize(line);
   const hasSos = /sos|505|5o5/.test(text);
-  const hasVoluntary = /volontaire|volontalre|volontaire/.test(text);
-  const hasDon = /\bdon\b|\bdons\b/.test(text);
+  const hasVoluntary = /v[o0]l[o0]nt|benev/.test(text);
+  const hasDon = /\bd[o0]ns?\b/.test(text);
 
   if (hasVoluntary && hasSos) return 0.97;
   if (hasVoluntary && hasDon) return 0.88;
@@ -68,6 +93,8 @@ function keywordScore(line) {
   return 0;
 }
 
+const TOTAL_LINE = /total|net\s*[aà]\s*payer|montant\s*[aà]\s*payer/i;
+
 export function parseDonationAmount(rawText) {
   const lines = String(rawText || '')
     .replace(/\r/g, '')
@@ -75,14 +102,22 @@ export function parseDonationAmount(rawText) {
     .map((line) => line.trim())
     .filter(Boolean);
 
-  let best = null;
+  let total = 0;
+  let found = 0;
+  let confidence = 0;
+  let receiptTotal = null;
 
   lines.forEach((line, index) => {
     const score = keywordScore(line);
-    if (!score) return;
+    if (!score) {
+      if (receiptTotal == null && TOTAL_LINE.test(line)) {
+        receiptTotal = lastMoneyValue(line);
+      }
+      return;
+    }
 
     let amount = extractAmount(line);
-    let confidence = score;
+    let lineConfidence = score;
 
     if (amount == null) {
       // Parfois le montant se trouve sur la ligne suivante, séparée par l'OCR.
@@ -91,18 +126,61 @@ export function parseDonationAmount(rawText) {
         /\d/.test(nextLine) && !/total|net|payer|achat|tva|rendu/i.test(normalize(nextLine));
       if (nextLooksLikeAmount) {
         amount = extractAmount(nextLine);
-        if (amount != null) confidence = Math.max(0.55, confidence - 0.12);
+        if (amount != null) lineConfidence = Math.max(0.55, lineConfidence - 0.12);
       }
     }
 
     if (amount == null) return;
-    if (!best || confidence > best.confidence) {
-      best = { amount, confidence };
-    }
+    total += amount;
+    found += 1;
+    confidence = Math.max(confidence, lineConfidence);
   });
 
-  if (best) return best;
-  return { amount: null, confidence: 0 };
+  if (!found) return { amount: null, confidence: 0, lines: 0 };
+
+  // Cumuler plusieurs lignes de don ne peut jamais dépasser le total du ticket.
+  if (receiptTotal != null && total > receiptTotal + 0.001) {
+    return { amount: null, confidence: 0, lines: found };
+  }
+
+  return { amount: Math.round(total * 1000) / 1000, confidence, lines: found };
+}
+
+const TICKET_RE = /ticket\s*(?:no\.?|n[o°]?|num(?:[eé]ro)?|#)?\s*[:.]?\s*(\d{3,10})/i;
+const DATE_RE = /\b(\d{2})\s*[\/.\-]\s*(\d{2})\s*[\/.\-]\s*(\d{4})\b/;
+const TIME_RE = /\b(\d{1,2})\s*[:hH]\s*(\d{2})(?:\s*[:hH]\s*(\d{2}))?\b/;
+const STORE_RE = /(?:magasin|mag\.|store|boutique|pdv|point\s*de\s*vente)\s*[:.]?\s*(?:n[o°]?\s*)?(\d{2,8})/i;
+
+export function buildReceiptKeys(rawText) {
+  const text = String(rawText || '');
+  if (!text.trim()) return [];
+
+  const ticket = text.match(TICKET_RE)?.[1] || '';
+  const date = text.match(DATE_RE);
+  const time = text.match(TIME_RE);
+  const store = text.match(STORE_RE)?.[1] || '';
+
+  const dateKey = date ? `${date[1]}/${date[2]}/${date[3]}` : '';
+  const timeKey = time ? `${time[1]}:${time[2]}:${time[3] || '00'}` : '';
+
+  let total = null;
+  for (const line of text.split('\n')) {
+    if (!TOTAL_LINE.test(line)) continue;
+    const value = lastMoneyValue(line);
+    if (value != null) total = value;
+  }
+
+  // Un ticket est identifié par ses champs imprimés, jamais par l'image.
+  // Plusieurs clés : si l'OCR perd un champ sur une nouvelle photo du même
+  // ticket, une autre clé fait encore correspondre.
+  const keys = new Set();
+  const extra = store || (total != null ? total.toFixed(3) : '');
+  if (ticket && dateKey && extra) keys.add(`ticket|${ticket}|${dateKey}|${extra}`);
+  if (ticket && timeKey && extra) keys.add(`ticket|${ticket}|${timeKey}|${extra}`);
+  if (dateKey && timeKey && total != null) {
+    keys.add(`time|${dateKey}|${timeKey}|${total.toFixed(3)}`);
+  }
+  return [...keys];
 }
 
 export function validateReceiptFile(file) {
@@ -125,24 +203,9 @@ async function preprocessImage(file) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const context = canvas.getContext('2d');
   context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close?.();
-
-  const imageData = context.getImageData(0, 0, width, height);
-  const pixels = imageData.data;
-  const contrast = 1.35;
-  const intercept = 128 * (1 - contrast);
-
-  for (let i = 0; i < pixels.length; i += 4) {
-    const grey = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
-    const value = Math.max(0, Math.min(255, grey * contrast + intercept));
-    pixels[i] = value;
-    pixels[i + 1] = value;
-    pixels[i + 2] = value;
-  }
-
-  context.putImageData(imageData, 0, 0);
   return canvas;
 }
 
@@ -175,7 +238,7 @@ export async function scanReceipt(file, onProgress) {
     const { data } = await worker.recognize(canvas);
     report('Vérification de la ligne « Don volontaire SOS »…', 0.96);
     const parsed = parseDonationAmount(data.text);
-    return parsed;
+    return { ...parsed, receiptKeys: buildReceiptKeys(data.text) };
   } finally {
     await worker?.terminate?.();
     canvas.width = 0;

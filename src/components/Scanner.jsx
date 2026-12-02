@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { formatDT, getImpactTier, parseManualAmount } from '../lib/format';
 import { useI18n } from '../lib/i18n';
-import { hashReceipt, hasSeenReceipt } from '../lib/live';
+import { hashReceipt, hashText, hasSeenReceipt, rememberReceipt } from '../lib/live';
 import { scanReceipt, validateReceiptFile } from '../lib/ocr';
 import { downloadCard, renderImpactCard, shareCard } from '../lib/canvasCard';
 
@@ -264,6 +264,7 @@ export function Scanner({ total, onCommit, onToast }) {
   const cameraRef = useRef(null);
   const previewRef = useRef(null);
   const pendingHash = useRef(null);
+  const pendingFileHash = useRef(null);
   const runId = useRef(0);
   const frameRef = useRef(0);
   const scrollTimer = useRef(0);
@@ -300,7 +301,7 @@ export function Scanner({ total, onCommit, onToast }) {
     setPreviewUrl(null);
   }
 
-  async function finishScan(amount, mode, run, hash = null, keepView = true) {
+  async function finishScan(amount, mode, run, hashes = [], keepView = true) {
     if (run !== runId.current) return;
     setSubmitting(true);
     setErrorKey('');
@@ -310,13 +311,17 @@ export function Scanner({ total, onCommit, onToast }) {
       setView('scanning');
     }
 
-    const result = await onCommit(amount, { mode, hash });
+    const result = await onCommit(amount, { mode, hashes });
 
     if (run !== runId.current) {
       setSubmitting(false);
       return;
     }
     setSubmitting(false);
+
+    if (mode === 'photo' && result.status !== 'rateLimited' && pendingFileHash.current) {
+      rememberReceipt(pendingFileHash.current);
+    }
 
     if (result.status === 'duplicate' || result.status === 'rateLimited') {
       releasePreview();
@@ -344,6 +349,7 @@ export function Scanner({ total, onCommit, onToast }) {
     cancelActive();
     releasePreview();
     pendingHash.current = null;
+    pendingFileHash.current = null;
     const run = ++runId.current;
     setErrorKey('');
     setConfirmNoteKey('');
@@ -391,13 +397,15 @@ export function Scanner({ total, onCommit, onToast }) {
     setStageKey('prep');
     setView('scanning');
     pendingHash.current = null;
+    pendingFileHash.current = null;
 
     setPreview(URL.createObjectURL(file));
 
+    let fileHash = null;
     try {
-      const hash = await hashReceipt(file);
+      fileHash = await hashReceipt(file);
       if (run !== runId.current) return;
-      if (hasSeenReceipt(hash)) {
+      if (hasSeenReceipt(fileHash)) {
         releasePreview();
         setProgress(0);
         setStageKey('');
@@ -405,10 +413,11 @@ export function Scanner({ total, onCommit, onToast }) {
         setView('idle');
         return;
       }
-      pendingHash.current = hash;
     } catch {
-      pendingHash.current = null;
+      fileHash = null;
     }
+    pendingFileHash.current = fileHash;
+    pendingHash.current = fileHash ? [fileHash] : [];
 
     try {
       const result = await scanReceipt(file, (nextStage, nextProgress) => {
@@ -418,6 +427,27 @@ export function Scanner({ total, onCommit, onToast }) {
       });
 
       if (run !== runId.current) return;
+
+      // Empreintes du ticket imprimé (n° ticket, date, heure, total) : une
+      // simple nouvelle photo du même ticket produit les mêmes empreintes.
+      let ticketHashes = [];
+      if (result.receiptKeys?.length) {
+        try {
+          ticketHashes = await Promise.all(result.receiptKeys.map((key) => hashText(key)));
+        } catch {
+          ticketHashes = [];
+        }
+        if (run !== runId.current) return;
+        if (ticketHashes.some((value) => hasSeenReceipt(value))) {
+          releasePreview();
+          setProgress(0);
+          setStageKey('');
+          setErrorKey('duplicate');
+          setView('idle');
+          return;
+        }
+      }
+      pendingHash.current = ticketHashes.length ? ticketHashes : pendingHash.current;
 
       if (result.amount != null && result.confidence >= 0.75) {
         finishScan(result.amount, 'photo', run, pendingHash.current);
@@ -457,6 +487,7 @@ export function Scanner({ total, onCommit, onToast }) {
     cancelActive();
     releasePreview();
     pendingHash.current = null;
+    pendingFileHash.current = null;
     setSubmitting(false);
     setView('idle');
     setProgress(0);
@@ -471,6 +502,7 @@ export function Scanner({ total, onCommit, onToast }) {
     cancelActive();
     releasePreview();
     pendingHash.current = null;
+    pendingFileHash.current = null;
     setScanMode('manual');
     setErrorKey('');
     setDetectedAmount(null);
@@ -498,7 +530,7 @@ export function Scanner({ total, onCommit, onToast }) {
       value,
       scanMode,
       run,
-      scanMode === 'photo' ? pendingHash.current : null,
+      scanMode === 'photo' ? pendingHash.current : [],
       false,
     );
   }
@@ -507,6 +539,7 @@ export function Scanner({ total, onCommit, onToast }) {
     cancelActive();
     releasePreview();
     pendingHash.current = null;
+    pendingFileHash.current = null;
     setSubmitting(false);
     setView('idle');
     setThanks(null);

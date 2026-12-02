@@ -44,22 +44,23 @@ export function About() {
                 {copy.about.secondary}
               </a>
             </div>
-
-            <p className="about-source">{copy.about.source}</p>
           </div>
 
           <div className="about-side">
-            {copy.about.facts.map((fact) => (
-              <div className="fact" key={fact.title}>
-                <span className="fact-icon">
-                  <DataIcon name={fact.icon} size={19} aria-hidden="true" />
-                </span>
-                <div>
-                  <b>{fact.title}</b>
-                  <span>{fact.text}</span>
+            <div className="about-facts">
+              {copy.about.facts.map((fact) => (
+                <div className="fact" key={fact.title}>
+                  <span className="fact-icon">
+                    <DataIcon name={fact.icon} size={19} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <b>{fact.title}</b>
+                    <span>{fact.text}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+            <p className="about-source">{copy.about.source}</p>
           </div>
         </div>
       </div>

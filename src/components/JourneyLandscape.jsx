@@ -168,6 +168,28 @@ export function JourneyLandscape({ label }) {
     }
 
     let frame = 0;
+    const moveTravelers = (progress) => {
+      const paths = node.querySelectorAll('.road-draw');
+      const travelers = node.querySelectorAll('.journey-traveler');
+      const eased = Math.pow(progress, 1.5);
+      paths.forEach((path, index) => {
+        const traveler = travelers[index];
+        if (!traveler) return;
+        let length = 0;
+        try {
+          length = path.getTotalLength();
+        } catch {
+          return;
+        }
+        if (!length) return;
+        const point = path.getPointAtLength(length * (0.02 + 0.94 * eased));
+        traveler.setAttribute(
+          'transform',
+          `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`,
+        );
+      });
+    };
+
     const update = () => {
       frame = 0;
       const rect = node.getBoundingClientRect();
@@ -175,6 +197,7 @@ export function JourneyLandscape({ label }) {
       const span = viewport + rect.height;
       const progress = Math.min(1, Math.max(0, (viewport - rect.top) / span));
       node.style.setProperty('--jp', (progress - 0.5).toFixed(4));
+      moveTravelers(progress);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -224,20 +247,22 @@ export function JourneyLandscape({ label }) {
         </defs>
 
         <rect width="1440" height="560" fill={`url(#${uid}-d-sky)`} />
-        <g className="journey-parallax" style={{ '--depth': 12 }}>
+        <g className="journey-parallax" style={{ '--depth': 16 }}>
           <circle cx="890" cy="86" r="170" className="journey-sun" fill={`url(#${uid}-d-sun)`} />
           <circle cx="890" cy="86" r="54" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
         </g>
-        <g className="journey-parallax" style={{ '--depth': 26 }}>
-          <Clouds />
+        <g className="journey-parallax" style={{ '--depth': 40 }}>
+          <g className="journey-drift-x">
+            <Clouds />
+          </g>
         </g>
         <g transform="translate(584 126)">
-          <g className="journey-parallax" style={{ '--depth': 34 }}>
+          <g className="journey-parallax" style={{ '--depth': 52 }}>
             <Birds />
           </g>
         </g>
 
-        <g className="journey-parallax" style={{ '--depth': -14 }}>
+        <g className="journey-parallax" style={{ '--depth': -24 }}>
           <path d="M0 340C150 286 330 300 520 342s330 44 470 2 300-70 450-38v214H0Z" fill="#E4F7FE" />
         </g>
         <path d="M0 388C180 316 338 330 520 378s330 54 474 4 288-92 446-52v230H0Z" fill={`url(#${uid}-d-hill)`} />
@@ -251,13 +276,19 @@ export function JourneyLandscape({ label }) {
           ]}
         />
         <g transform="translate(252 452)">
-          <TreeShape scale={1.1} />
+          <g className="journey-parallax" style={{ '--depth': -10 }}>
+            <TreeShape scale={1.1} />
+          </g>
         </g>
         <g transform="translate(1226 438)">
-          <TreeShape scale={1.35} />
+          <g className="journey-parallax" style={{ '--depth': -10 }}>
+            <TreeShape scale={1.35} />
+          </g>
         </g>
         <g transform="translate(806 484)">
-          <TreeShape scale={0.85} />
+          <g className="journey-parallax" style={{ '--depth': -8 }}>
+            <TreeShape scale={0.85} />
+          </g>
         </g>
 
         <Road
@@ -265,6 +296,11 @@ export function JourneyLandscape({ label }) {
           surface="M110 528C300 500 300 420 470 418s220 52 350 20 180-108 300-120"
           center="M118 520C298 494 312 428 470 426s216 50 344 18 178-104 292-116"
         />
+
+        <g className="journey-traveler" transform="translate(124 520)">
+          <circle className="journey-traveler-halo" r="13" />
+          <circle className="journey-traveler-dot" r="5" />
+        </g>
 
         <g transform="translate(1010 160)">
           <g className="journey-school">
@@ -340,24 +376,26 @@ export function JourneyLandscape({ label }) {
         </defs>
 
         <rect width="760" height="520" fill={`url(#${uid}-m-sky)`} />
-        <g className="journey-parallax" style={{ '--depth': 12 }}>
+        <g className="journey-parallax" style={{ '--depth': 14 }}>
           <circle cx="340" cy="120" r="118" className="journey-sun" fill={`url(#${uid}-m-sun)`} />
           <circle cx="340" cy="120" r="38" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
         </g>
-        <g className="journey-parallax" style={{ '--depth': 24 }}>
-          <g className="journey-clouds" fill="#FFFFFF" opacity="0.8">
-            <rect x="82" y="76" width="72" height="18" rx="9" />
-            <rect x="100" y="63" width="38" height="18" rx="9" />
-            <rect x="388" y="48" width="58" height="15" rx="7.5" />
+        <g className="journey-parallax" style={{ '--depth': 34 }}>
+          <g className="journey-drift-x">
+            <g className="journey-clouds" fill="#FFFFFF" opacity="0.8">
+              <rect x="82" y="76" width="72" height="18" rx="9" />
+              <rect x="100" y="63" width="38" height="18" rx="9" />
+              <rect x="388" y="48" width="58" height="15" rx="7.5" />
+            </g>
           </g>
         </g>
         <g transform="translate(128 74)">
-          <g className="journey-parallax" style={{ '--depth': 32 }}>
+          <g className="journey-parallax" style={{ '--depth': 46 }}>
             <Birds />
           </g>
         </g>
 
-        <g className="journey-parallax" style={{ '--depth': -12 }}>
+        <g className="journey-parallax" style={{ '--depth': -20 }}>
           <path d="M0 318c96-44 204-44 312-12s156 30 234 0 136-38 214-14v228H0Z" fill="#E4F7FE" />
         </g>
         <path d="M0 356c104-56 194-58 286-30s158 42 236 4 152-66 238-36v226H0Z" fill={`url(#${uid}-m-hill)`} />
@@ -365,10 +403,14 @@ export function JourneyLandscape({ label }) {
 
         <FieldRows d={['M392 452c70-10 150-8 220 4', 'M150 470c56-8 112-6 168 4']} />
         <g transform="translate(148 434) scale(0.9)">
-          <TreeShape scale={1} />
+          <g className="journey-parallax" style={{ '--depth': -8 }}>
+            <TreeShape scale={1} />
+          </g>
         </g>
         <g transform="translate(646 402) scale(0.95)">
-          <TreeShape scale={1} />
+          <g className="journey-parallax" style={{ '--depth': -8 }}>
+            <TreeShape scale={1} />
+          </g>
         </g>
 
         <Road
@@ -376,6 +418,11 @@ export function JourneyLandscape({ label }) {
           surface="M96 512c136-4 188-74 268-96s122-74 182-112 60-92 64-128"
           center="M104 504c132-8 184-78 262-98s120-76 178-112 60-88 66-120"
         />
+
+        <g className="journey-traveler" transform="translate(106 504)">
+          <circle className="journey-traveler-halo" r="11" />
+          <circle className="journey-traveler-dot" r="4.5" />
+        </g>
 
         <g transform="translate(498 46) scale(0.8)">
           <g className="journey-school">

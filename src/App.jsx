@@ -155,21 +155,22 @@ export default function App() {
   }, [deferredPrompt, installed, showToast, copy]);
 
   const handleCommit = useCallback(
-    async (amount, { mode = 'demo', hash = null } = {}) => {
-      if (hash && hasSeenReceipt(hash)) return { status: 'duplicate' };
+    async (amount, { mode = 'demo', hashes = [] } = {}) => {
+      const list = (Array.isArray(hashes) ? hashes : []).filter(Boolean);
+      if (list.some((value) => hasSeenReceipt(value))) return { status: 'duplicate' };
 
-      const result = await submitImpact({ amount, source: mode, hash });
+      const result = await submitImpact({ amount, source: mode, hashes: list });
 
       if (result.status === 'ok') {
         applyImpact(result);
-        if (hash) rememberReceipt(hash);
+        list.forEach(rememberReceipt);
         setJoinSignal((value) => value + 1);
         showToast(copy.toast.added.replace('{amount}', formatDT(amount, lang)));
         return { status: 'ok' };
       }
 
       if (result.status === 'duplicate') {
-        if (hash) rememberReceipt(hash);
+        list.forEach(rememberReceipt);
         return { status: 'duplicate' };
       }
 
@@ -182,7 +183,7 @@ export default function App() {
         scans: previous.scans + 1,
         online: false,
       }));
-      if (hash) rememberReceipt(hash);
+      list.forEach(rememberReceipt);
       setJoinSignal((value) => value + 1);
       showToast(copy.toast.offline);
       return { status: 'offline' };
