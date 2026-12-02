@@ -36,8 +36,6 @@ export const SITE = {
       langLabel: 'اختيار اللغة',
     },
     hero: {
-      kicker: 'Code for a Cause · SOS SUP\'COM',
-      badge: 'شكرًا للمتبرعين',
       titleLead: 'خطوة صغيرة',
       titleAccent: 'تفتح طريقًا نحو النجاح.',
       lead: 'في المحاسبة، أضفت تبرعًا طوعيًا بدينار أو أكثر. هنا تكتشف ما يصنعه: أقلامًا ودفاتر، كتبًا وحقائب، وحافلة تُبقي الأطفال على طريق المدرسة.',
@@ -56,7 +54,6 @@ export const SITE = {
       { value: '60 000', label: 'طفل مهدد بترك الدراسة سنويًا' },
     ],
     steps: {
-      eyebrow: 'عملية الدينار الواحد',
       title: 'دينار واحد. ثلاث خطوات. أثر حقيقي.',
       description:
         'تبرع اختياري عند المحاسبة، وصل تمسحه، وأطفال يبقون على طريق المدرسة. هكذا تصبح لفتتك ملموسة.',
@@ -87,7 +84,6 @@ export const SITE = {
       assuranceText: 'شكرًا SOS يشكر ويعرض الأثر، وهذا كل شيء.',
     },
     scanner: {
-      eyebrow: 'وصلُك',
       title: 'امسح. اشكر. أعد التجربة.',
       description:
         'اختر صورة وصلِك أو جرّب وصلًا تجريبيًا. كل شيء يحدث داخل متصفحك.',
@@ -186,7 +182,6 @@ export const SITE = {
       },
     },
     impact: {
-      eyebrow: 'الأثر الجماعي',
       title: 'كل وصل يقرّبنا من المرحلة التالية.',
       description:
         'اللفتات الصغيرة عند المحاسبة تتراكم. هذا عرض توضيحي لعدّاد جماعي يتقدم مع كل وصل يُمسح.',
@@ -199,7 +194,7 @@ export const SITE = {
       goalLabel: 'هدف العرض التجريبي',
       pctOfGoal: '{pct}% من الهدف',
       participants: '{n} مشارك (تجريبي)',
-      unlocked: '{n} / {total} مراحل مفتوحة (تجريبي)',
+      unlocked: '{n} من {total} مراحل مفتوحة (تجريبي)',
       milestoneThreshold: 'المرحلة {amount} · تجريبي',
       unlockedLabel: 'مفتوحة',
       milestonePct: '{pct}% من المرحلة',
@@ -238,7 +233,6 @@ export const SITE = {
       ],
     },
     about: {
-      eyebrow: 'الجمعية',
       title: 'منذ أكثر من 40 عامًا، بيتٌ للنمو.',
       p1: '«SOS قرى الأطفال تونس» منظمة غير حكومية، غير سياسية وغير دينية، وغير ربحية. ترافق الأطفال المحرومين من الدعم العائلي في تعليمهم ومستقبلهم، عبر 4 قرى SOS وبرامج الاستقبال العائلي وتقوية الأسر والعمل الإنساني.',
       p2: 'يمتد هذا النموذج الأولي إلى حملتها في المتاجر الكبرى: جعل لفتة المتبرعين مرئية وشكر من يضيف دينارًا أو أكثر عند المحاسبة.',
@@ -253,12 +247,12 @@ export const SITE = {
         },
         {
           icon: 'Users',
-          title: 'أكثر من 14 000',
+          title: 'أكثر من 14\u202F000',
           text: 'طفل وعائلة مستفيدة',
         },
         {
           icon: 'School',
-          title: 'أكثر من 60 000',
+          title: 'أكثر من 60\u202F000',
           text: 'طفل معرضون لخطر الانقطاع الدراسي كل عام',
         },
         {
@@ -449,8 +443,6 @@ export const SITE = {
       langLabel: 'Choix de la langue',
     },
     hero: {
-      kicker: 'Code for a Cause · SOS SUP\'COM',
-      badge: 'Merci aux donateurs',
       titleLead: 'Un petit geste',
       titleAccent: 'ouvre un grand chemin.',
       lead: 'En caisse, vous avez ajouté un don volontaire de 1 DT ou plus. Ici, vous découvrez enfin ce qu\'il permet : des stylos et des cahiers, des livres et des kits, et un bus qui garde les enfants sur le chemin de l\'école.',
@@ -469,7 +461,6 @@ export const SITE = {
       { value: '60 000', label: 'enfants à risque de décrochage chaque année' },
     ],
     steps: {
-      eyebrow: 'L\'opération 1 Dinar',
       title: 'Un dinar. Trois étapes. Un vrai impact.',
       description:
         'Un don facultatif en caisse, un ticket à scanner, et des enfants qui restent sur le chemin de l\'école. Voici comment votre geste devient concret.',
@@ -500,7 +491,6 @@ export const SITE = {
       assuranceText: 'Merci SOS remercie et visualise l\'impact, point final.',
     },
     scanner: {
-      eyebrow: 'Votre ticket',
       title: 'Scannez. Merci. Recommencez.',
       description:
         'Choisissez la photo de votre ticket ou essayez un ticket de démonstration. Tout se passe dans votre navigateur.',
@@ -599,7 +589,6 @@ export const SITE = {
       },
     },
     impact: {
-      eyebrow: 'Impact collectif',
       title: 'Chaque ticket rapproche du prochain palier.',
       description:
         'Les petits gestes en caisse s\'additionnent. Voici la démonstration d\'un compteur communautaire qui avance à chaque ticket scanné.',
@@ -651,7 +640,6 @@ export const SITE = {
       ],
     },
     about: {
-      eyebrow: 'L\'association',
       title: 'Depuis plus de 40 ans, un foyer pour grandir.',
       p1: 'SOS Villages d\'Enfants Tunisie est une ONG apolitique, non religieuse et à but non lucratif. Elle accompagne les enfants sans soutien familial dans leur éducation et leur avenir, au sein de 4 villages SOS et de programmes d\'accueil familial, de renforcement des familles et d\'action humanitaire.',
       p2: 'Ce prototype prolonge sa campagne en supermarchés : rendre visible le geste des donateurs et remercier celles et ceux qui ajoutent 1 DT ou plus en caisse.',

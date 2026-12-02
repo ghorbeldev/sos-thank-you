@@ -156,15 +156,15 @@ export function JourneyLandscape({ label }) {
         </defs>
 
         <rect width="1440" height="560" fill={`url(#${uid}-d-sky)`} />
-        <circle cx="1160" cy="118" r="170" className="journey-sun" fill={`url(#${uid}-d-sun)`} />
-        <circle cx="1160" cy="118" r="54" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
+        <circle cx="890" cy="86" r="170" className="journey-sun" fill={`url(#${uid}-d-sun)`} />
+        <circle cx="890" cy="86" r="54" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
         <Clouds />
 
         <path d="M0 388C180 316 338 330 520 378s330 54 474 4 288-92 446-52v230H0Z" fill={`url(#${uid}-d-hill)`} />
         <path d="M0 452c190-46 340-24 508 16s334 46 496-2 294-64 436-28v122H0Z" fill={`url(#${uid}-d-ground)`} />
 
         <Road
-          id={uid}
+          id={`${uid}-d`}
           surface="M110 528C300 500 300 420 470 418s220 52 350 20 180-108 300-120"
           center="M118 520C298 494 312 428 470 426s216 50 344 18 178-104 292-116"
         />
@@ -243,8 +243,8 @@ export function JourneyLandscape({ label }) {
         </defs>
 
         <rect width="760" height="520" fill={`url(#${uid}-m-sky)`} />
-        <circle cx="656" cy="96" r="118" className="journey-sun" fill={`url(#${uid}-m-sun)`} />
-        <circle cx="656" cy="96" r="38" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
+        <circle cx="340" cy="120" r="118" className="journey-sun" fill={`url(#${uid}-m-sun)`} />
+        <circle cx="340" cy="120" r="38" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
         <g className="journey-clouds" fill="#FFFFFF" opacity="0.8">
           <rect x="82" y="76" width="72" height="18" rx="9" />
           <rect x="100" y="63" width="38" height="18" rx="9" />

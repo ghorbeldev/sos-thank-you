@@ -1,4 +1,4 @@
-import { ExternalLink, HeartHandshake } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { DataIcon } from './DataIcon';
 
@@ -26,10 +26,6 @@ export function About() {
               />
             </div>
 
-            <span className="eyebrow">
-              <HeartHandshake size={14} aria-hidden="true" />
-              {copy.about.eyebrow}
-            </span>
             <h2>{copy.about.title}</h2>
             <p>{copy.about.p1}</p>
             <p>{copy.about.p2}</p>

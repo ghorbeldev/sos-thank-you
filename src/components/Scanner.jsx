@@ -79,6 +79,11 @@ function ThanksPanel({ thanks, total, onReset, onToast }) {
   const TierIcon = tier.id === 'bus' ? Bus : tier.id === 'kit' ? BookOpen : PenLine;
 
   useEffect(() => {
+    document.body.classList.add('is-thanks');
+    return () => document.body.classList.remove('is-thanks');
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     setCardReady(false);
     const render = async () => {
@@ -509,7 +514,6 @@ export function Scanner({ total, onCommit, onToast }) {
     <section id="scanner" className="section scanner-section" ref={sectionRef}>
       <div className="container">
         <div className="section-head center light reveal">
-          <span className="eyebrow">{copy.scanner.eyebrow}</span>
           <h2>{copy.scanner.title}</h2>
           <p>{copy.scanner.description}</p>
           <span className="badge badge-on-navy">
@@ -585,7 +589,6 @@ export function Scanner({ total, onCommit, onToast }) {
                   <div className="demo-block">
                     <div className="demo-head">
                       <h4>{copy.scanner.demoTitle}</h4>
-                      <span className="badge badge-demo">({copy.scanner.demoChip})</span>
                     </div>
                     <p className="demo-hint">{copy.scanner.demoHint}</p>
                     <div className="demo-grid">

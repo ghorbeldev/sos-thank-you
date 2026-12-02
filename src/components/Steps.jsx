@@ -9,7 +9,6 @@ export function Steps() {
     <section id="operation" className="section steps-section">
       <div className="container">
         <div className="section-head center reveal">
-          <span className="eyebrow">{copy.steps.eyebrow}</span>
           <h2>{copy.steps.title}</h2>
           <p>{copy.steps.description}</p>
         </div>

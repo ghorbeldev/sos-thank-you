@@ -209,14 +209,9 @@ export function ImpactTracker({
       <div className="container">
         <div className="section-head split reveal">
           <div>
-            <span className="eyebrow">{impact.eyebrow}</span>
             <h2>{impact.title}</h2>
             <p>{impact.description}</p>
           </div>
-          <span className="badge badge-demo badge-standalone">
-            <Sparkles size={12} aria-hidden="true" />
-            {impact.demoBadge}
-          </span>
         </div>
 
         <div className="impact-card reveal">

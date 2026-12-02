@@ -88,6 +88,7 @@ function drawPill(ctx, text, centerX, top, options = {}) {
     height = 54,
     padding = 30,
   } = options;
+  ctx.save();
   ctx.font = font;
   const width = ctx.measureText(text).width + padding * 2;
   roundedRect(ctx, centerX - width / 2, top, width, height, height / 2);
@@ -97,6 +98,7 @@ function drawPill(ctx, text, centerX, top, options = {}) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, centerX, top + height / 2 + 1);
+  ctx.restore();
 }
 
 export async function renderImpactCard(canvas, { amount, tier, lang = 'ar' }) {
@@ -264,9 +266,9 @@ export async function renderImpactCard(canvas, { amount, tier, lang = 'ar' }) {
   });
 
   ctx.font = '600 19px Quicksand';
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = '#64748B';
   const footer = footerText(lang, formatDT(amount, lang));
-  ctx.fillText(footer, CENTER, 1322);
+  ctx.fillText(footer, CENTER, 1320);
 }
 
 function copyEyebrow(lang) {

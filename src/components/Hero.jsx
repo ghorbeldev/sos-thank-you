@@ -11,17 +11,6 @@ export function Hero() {
         <div className="journey-hero-bg" aria-hidden="true" />
         <div className="container journey-hero-inner">
           <div className="journey-copy">
-            <div className="hero-kicker-row">
-              <span className="hero-kicker">
-                <span className="kicker-dot" />
-                {copy.hero.kicker}
-              </span>
-              <span className="badge badge-rose">
-                <Heart size={13} fill="currentColor" aria-hidden="true" />
-                {copy.hero.badge}
-              </span>
-            </div>
-
             <h1>
               <span className="journey-title-lead">{copy.hero.titleLead}</span>{' '}
               <span className="journey-title-accent">
