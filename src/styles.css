@@ -3390,15 +3390,17 @@ a {
 
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(24px);
   transition:
-    opacity 0.7s ease,
-    transform 0.7s ease;
+    opacity 0.8s var(--ease-out),
+    transform 0.8s var(--ease-out);
+  will-change: opacity, transform;
 }
 
 .reveal.in-view {
   opacity: 1;
   transform: none;
+  will-change: auto;
 }
 
 /* ---------- Reduced motion ---------- */
@@ -4555,6 +4557,22 @@ html[lang='ar'] .journey-copy h1 {
   background: var(--cyan);
   border-color: var(--cyan);
   box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.22);
+  animation: tickPop 0.6s var(--ease-out) both;
+  animation-delay: var(--tick-delay, 0ms);
+}
+
+@keyframes tickPop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+  }
+  65% {
+    transform: translate(-50%, -50%) scale(1.4);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
 }
 
 .milestone {
@@ -4929,3 +4947,213 @@ body.is-thanks .chat-fab {
   display: none;
 }
 
+
+/* ---------- Scene motion: scroll progress, space hint, surge ---------- */
+
+.scroll-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 90;
+  height: 3px;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.scroll-progress[data-idle] {
+  opacity: 0;
+}
+
+.scroll-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--navy), var(--action) 65%, var(--cyan));
+  transform: scaleX(0);
+  transform-origin: left center;
+  box-shadow: 0 0 10px rgba(14, 8, 104, 0.35);
+  will-change: transform;
+}
+
+[dir='rtl'] .scroll-progress span {
+  transform-origin: right center;
+}
+
+.space-hint {
+  position: fixed;
+  inset-block-end: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+  left: 1.15rem;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.85rem 0.42rem 0.5rem;
+  border: 1px solid rgba(14, 8, 104, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #334155;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 14px 32px -20px rgba(14, 8, 104, 0.55);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  animation: hintIn 0.65s var(--ease-out) 1s both;
+  transition:
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
+}
+
+[dir='rtl'] .space-hint {
+  padding: 0.42rem 0.5rem 0.42rem 0.85rem;
+}
+
+@media (hover: hover) {
+  .space-hint:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px -20px rgba(14, 8, 104, 0.6);
+  }
+}
+
+.space-hint:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.space-hint-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.7rem;
+  height: 1.6rem;
+  padding-inline: 0.45rem;
+  border: 1px solid rgba(14, 8, 104, 0.18);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: var(--navy);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@keyframes hintIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 720px) {
+  .space-hint {
+    display: none;
+  }
+}
+
+body.is-thanks .space-hint {
+  display: none;
+}
+
+.progress-fill::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 48px;
+  background: radial-gradient(circle at 100% 50%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 72%);
+  pointer-events: none;
+}
+
+[dir='rtl'] .progress-fill::before {
+  background: radial-gradient(circle at 0% 50%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 72%);
+}
+
+.progress-fill.is-pulsing::before {
+  animation: headFlash 0.9s var(--ease-out);
+}
+
+@keyframes headFlash {
+  0% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+  40% {
+    opacity: 1;
+    transform: scaleX(1.9);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+}
+
+.progress-pin.is-pulsing::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 10px;
+  border: 2px solid rgba(0, 174, 239, 0.6);
+  animation: pinRing 0.8s var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+@keyframes pinRing {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+.progress-burst {
+  --burst-x: -50%;
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(124, 221, 255, 0) 70%);
+  transform: translate(var(--burst-x), -50%) scale(0.4);
+  animation: progressBurst 0.9s var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+[dir='rtl'] .progress-burst {
+  --burst-x: 50%;
+}
+
+@keyframes progressBurst {
+  0% {
+    transform: translate(var(--burst-x), -50%) scale(0.4);
+    box-shadow: 0 0 0 0 rgba(0, 174, 239, 0.55);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--burst-x), -50%) scale(3.2);
+    box-shadow: 0 0 0 10px rgba(0, 174, 239, 0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress,
+  .space-hint {
+    transition: none;
+    animation: none;
+  }
+
+  .progress-burst {
+    display: none;
+  }
+}

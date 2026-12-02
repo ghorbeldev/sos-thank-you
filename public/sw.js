@@ -1,4 +1,4 @@
-const VERSION = 'merci-sos-v3';
+const VERSION = 'merci-sos-v4';
 const APP_CACHE = `${VERSION}-app`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 

@@ -172,7 +172,20 @@ export function ImpactTracker({
   const [pulseIndex, setPulseIndex] = useState(-1);
   const [joined, setJoined] = useState(false);
   const [fresh, setFresh] = useState([]);
+  const [surge, setSurge] = useState(false);
   const previousUnlocked = useRef(unlockedCount);
+  const previousTotal = useRef(total);
+
+  useEffect(() => {
+    if (total <= previousTotal.current) {
+      previousTotal.current = total;
+      return undefined;
+    }
+    previousTotal.current = total;
+    setSurge(true);
+    const timer = setTimeout(() => setSurge(false), 1000);
+    return () => clearTimeout(timer);
+  }, [total]);
 
   useEffect(() => {
     if (!joinSignal) return undefined;
@@ -243,7 +256,10 @@ export function ImpactTracker({
           </div>
 
           <div className="progress-topline">
-            <span className="progress-pin" style={{ insetInlineStart: `${pinPosition}%` }}>
+            <span
+              className={`progress-pin ${surge ? 'is-pulsing' : ''}`}
+              style={{ insetInlineStart: `${pinPosition}%` }}
+            >
               {formatNumber(roundedPct)}%
             </span>
           </div>
@@ -255,7 +271,17 @@ export function ImpactTracker({
             aria-valuenow={Math.round(total)}
             aria-label={impact.progressAria}
           >
-            <div className="progress-fill" style={{ width: `${Math.max(1, pct)}%` }} />
+            <div
+              className={`progress-fill ${surge ? 'is-pulsing' : ''}`}
+              style={{ width: `${Math.max(1, pct)}%` }}
+            />
+            {surge && (
+              <span
+                className="progress-burst"
+                style={{ insetInlineStart: `${Math.max(1, pct)}%` }}
+                aria-hidden="true"
+              />
+            )}
             {impact.milestones
               .filter((milestone) => milestone.threshold < DEMO_TOTAL_TARGET)
               .map((milestone, index) => (

@@ -19,6 +19,11 @@ export const SITE = {
       ogLocale: 'ar_TN',
     },
     skipLink: 'انتقل إلى المسح',
+    spaceHint: {
+      key: 'Space',
+      label: 'للمشهد التالي',
+      aria: 'اضغط مسافة للانتقال إلى المشهد التالي',
+    },
     header: {
       ribbon: 'نموذج أولي للهاكاثون · Code for a Cause — SOS SUP\'COM',
       brandName: 'شكرًا SOS',
@@ -426,6 +431,11 @@ export const SITE = {
       ogLocale: 'fr_FR',
     },
     skipLink: 'Aller au scanner',
+    spaceHint: {
+      key: 'Espace',
+      label: 'scène suivante',
+      aria: 'Appuyez sur Espace pour passer à la scène suivante',
+    },
     header: {
       ribbon: 'Prototype de hackathon · Code for a Cause — SOS SUP\'COM',
       brandName: 'Merci SOS',

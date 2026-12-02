@@ -9,7 +9,8 @@ import { Footer } from './components/Footer';
 import { ChatDrawer } from './components/ChatDrawer';
 import { InstallModal } from './components/InstallModal';
 import { Toast } from './components/Toast';
-import { useRevealOnScroll } from './lib/hooks';
+import { ScrollProgress } from './components/ScrollProgress';
+import { useRevealOnScroll, useSceneNavigation } from './lib/hooks';
 import { DEMO_BASE_SCANS, DEMO_BASE_TOTAL } from './lib/content';
 import { formatDT } from './lib/format';
 import { useI18n } from './lib/i18n';
@@ -45,9 +46,22 @@ export default function App() {
   const [installed, setInstalled] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [joinSignal, setJoinSignal] = useState(0);
+  const [showSpaceHint, setShowSpaceHint] = useState(true);
   const toastTimer = useRef(0);
 
   useRevealOnScroll(lang);
+
+  const hideSpaceHint = useCallback(() => setShowSpaceHint(false), []);
+  const advanceScene = useSceneNavigation({
+    disabled: chatOpen || installOpen,
+    onNavigate: hideSpaceHint,
+  });
+
+  useEffect(() => {
+    if (!showSpaceHint) return undefined;
+    const timer = setTimeout(() => setShowSpaceHint(false), 12000);
+    return () => clearTimeout(timer);
+  }, [showSpaceHint]);
 
   const total = DEMO_BASE_TOTAL + impact.added;
   const scans = DEMO_BASE_SCANS + impact.scans;
@@ -186,9 +200,23 @@ export default function App() {
 
   return (
     <div className="app">
+      <ScrollProgress />
       <a className="skip-link" href="#scanner">
         {copy.skipLink}
       </a>
+      {showSpaceHint && (
+        <button
+          type="button"
+          className="space-hint"
+          onClick={() => advanceScene(1)}
+          aria-label={copy.spaceHint.aria}
+        >
+          <span className="space-hint-key" aria-hidden="true">
+            {copy.spaceHint.key}
+          </span>
+          <span>{copy.spaceHint.label}</span>
+        </button>
+      )}
       <Header onInstall={handleInstall} installed={installed} />
 
       <main>

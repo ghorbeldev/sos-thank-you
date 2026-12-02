@@ -61,12 +61,21 @@ npx vercel
 npx vercel --prod
 ```
 
-Variables d'environnement attendues (voir `.env.example`) :
+Variables d'environnement (voir `.env.example`) : l'intégration Vercel Upstash injecte
+`KV_REST_API_URL` et `KV_REST_API_TOKEN`, les deux seules variables utilisées.
+`KV_URL`, `REDIS_URL` et `KV_REST_API_READ_ONLY_TOKEN` ne sont pas nécessaires.
 
 ```
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
+KV_REST_API_URL=
+KV_REST_API_TOKEN=
 ```
+
+Les noms `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` restent acceptés.
+
+## Accessibilité et navigation
+
+- **Espace** avance vers la section suivante et déclenche son animation ; **Maj+Espace** revient à la scène précédente. La touche est ignorée dans les champs de saisie, les boutons, les liens et les panneaux ouverts.
+- `prefers-reduced-motion` désactive les animations et rend les révélations immédiates.
 
 ## API
 
