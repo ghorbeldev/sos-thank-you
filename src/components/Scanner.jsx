@@ -127,10 +127,6 @@ function ThanksPanel({ thanks, total, onReset, onToast }) {
         <article className="paper-ticket" aria-labelledby="thanks-title">
           <span className="paper-ticket-punch" aria-hidden="true" />
           <div className="paper-ticket-top">
-            <span className="paper-ticket-eyebrow">
-              <Heart size={14} fill="currentColor" aria-hidden="true" />
-              {copy.thanks.eyebrow}
-            </span>
             <span className="paper-ticket-campaign">{copy.thanks.ticket.campaign}</span>
           </div>
 
@@ -144,6 +140,10 @@ function ThanksPanel({ thanks, total, onReset, onToast }) {
               <div className="paper-ticket-amount">
                 <span>{copy.thanks.ticket.amountLabel}</span>
                 <strong>{formatDT(thanks.amount, lang)}</strong>
+              </div>
+              <div className="paper-ticket-departure">
+                <span>{copy.thanks.ticket.departureLabel}</span>
+                <b>{copy.thanks.ticket.departure}</b>
               </div>
               <div className="paper-ticket-destination">
                 <span>{copy.thanks.ticket.destinationLabel}</span>
@@ -177,6 +177,15 @@ function ThanksPanel({ thanks, total, onReset, onToast }) {
               <span>{copy.thanks.ticket.signature}</span>
               <span>{copy.thanks.collectiveTotal.replace('{total}', formatDT(total, lang))}</span>
             </div>
+
+            <span className="paper-ticket-stamp">
+              <span className="paper-ticket-stamp-fr" dir="ltr" lang="fr">
+                {copy.thanks.stamp.fr}
+              </span>
+              <span className="paper-ticket-stamp-ar" dir="rtl" lang="ar">
+                {copy.thanks.stamp.ar}
+              </span>
+            </span>
           </div>
 
           <span className="paper-ticket-sweep" aria-hidden="true" />

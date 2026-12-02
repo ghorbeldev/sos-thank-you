@@ -157,7 +157,10 @@ export const SITE = {
       },
     },
     thanks: {
-      eyebrow: 'بطاقة أثرك',
+      stamp: {
+        fr: 'MERCI D\'AVOIR FAIT UN BOUT DE CHEMIN AVEC NOUS.',
+        ar: 'مساهمتك تصنع الفرق. شكرًا لك.',
+      },
       photoNotStored: 'الصورة غير محفوظة',
       demoData: 'بيانات تجريبية',
       collectiveTotal: 'المجموع الجماعي التجريبي: {total}',
@@ -175,6 +178,8 @@ export const SITE = {
         title: 'شكرًا على تبرعك.',
         message: 'تنضم لفتتك إلى حركة جماعية من أجل التعليم.',
         amountLabel: 'تبرعك',
+        departureLabel: 'الانطلاق',
+        departure: 'لفتتك',
         destinationLabel: 'الوجهة',
         destination: 'نحو النجاح',
         tagline: 'خطوة صغيرة تفتح طريقًا نحو النجاح.',
@@ -212,6 +217,29 @@ export const SITE = {
       joinMessage: 'لفتتك انضمت إلى المسار الجماعي.',
       joinNote: 'لمحة توضيحية: تظهر مساهمتك هنا.',
       mosaicAria: 'فسيفساء مدرسة تمثل التقدم الجماعي: {pct}%',
+      mosaicHotspots: {
+        hint: 'اسحب اللوحة واختر محطة لتقرأ معناها في الرحلة.',
+        supplies: {
+          title: 'أدوات المدرسة',
+          tag: 'بداية الأسبوع',
+          text: 'أقلام ودفاتر تصل إلى القسم قبل الحصص الأولى.',
+        },
+        books: {
+          title: 'كتب وحقائب',
+          tag: 'حقيبة كاملة',
+          text: 'كتب وكراسات ترافق الطفل خلال السنة الدراسية.',
+        },
+        bus: {
+          title: 'الحافلة المدرسية',
+          tag: 'طريق المدرسة',
+          text: 'الرحلة اليومية التي تُبقي الأطفال على مقاعد الدراسة.',
+        },
+        school: {
+          title: 'الوجهة: المدرسة',
+          tag: 'حيث يكتمل المسار',
+          text: 'كل وصلة على هذا الطريق تمهّد الوصول إلى القسم.',
+        },
+      },
       progressAria: 'تقدم المجموع الجماعي المحاكى (بيانات تجريبية)',
       milestones: [
         {
@@ -569,7 +597,10 @@ export const SITE = {
       },
     },
     thanks: {
-      eyebrow: 'Votre carte d\'impact',
+      stamp: {
+        fr: 'MERCI D\'AVOIR FAIT UN BOUT DE CHEMIN AVEC NOUS.',
+        ar: 'مساهمتك تصنع الفرق. شكرًا لك.',
+      },
       photoNotStored: 'Photo non conservée',
       demoData: 'Données démo',
       collectiveTotal: 'Total collectif simulé : {total}',
@@ -587,6 +618,8 @@ export const SITE = {
         title: 'Merci pour votre contribution.',
         message: 'Votre geste rejoint un mouvement collectif en faveur de l\'éducation.',
         amountLabel: 'Votre contribution',
+        departureLabel: 'Départ',
+        departure: 'Votre geste',
         destinationLabel: 'Destination',
         destination: 'Vers la réussite',
         tagline: 'Un petit geste ouvre un grand chemin.',
@@ -624,6 +657,29 @@ export const SITE = {
       joinMessage: 'Votre geste rejoint le chemin collectif.',
       joinNote: 'Aperçu illustratif : votre contribution apparaît ici.',
       mosaicAria: 'Mosaïque d\'une école représentant la progression collective : {pct} %',
+      mosaicHotspots: {
+        hint: 'Faites glisser la fresque et choisissez une étape pour en lire le sens.',
+        supplies: {
+          title: 'Fournitures',
+          tag: 'Début de semaine',
+          text: 'Stylos et cahiers qui arrivent en classe avant le premier cours.',
+        },
+        books: {
+          title: 'Livres & cartables',
+          tag: 'Kit complet',
+          text: 'Livres et cahiers qui accompagnent l\'enfant toute l\'année.',
+        },
+        bus: {
+          title: 'Bus scolaire',
+          tag: 'Le chemin de l\'école',
+          text: 'Le trajet quotidien qui garde les enfants en classe.',
+        },
+        school: {
+          title: 'Destination : l\'école',
+          tag: 'Là où le parcours se termine',
+          text: 'Chaque étape de ce chemin prépare l\'arrivée en classe.',
+        },
+      },
       progressAria: 'Progression du total collectif simulé (données démo)',
       milestones: [
         {

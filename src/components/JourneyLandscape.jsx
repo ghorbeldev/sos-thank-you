@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 function SchoolShape() {
   return (
@@ -80,6 +80,44 @@ function BusShape() {
   );
 }
 
+function TreeShape({ scale = 1 }) {
+  return (
+    <g transform={`scale(${scale})`}>
+      <rect x="-3" y="8" width="6" height="40" rx="3" fill="#0E0868" opacity="0.32" />
+      <circle cx="-13" cy="6" r="14" fill="#A6E6F6" />
+      <circle cx="13" cy="6" r="14" fill="#A6E6F6" />
+      <circle cx="0" cy="0" r="21" fill="#8FDDE8" />
+      <circle cx="0" cy="-12" r="13" fill="#C7EDF9" />
+    </g>
+  );
+}
+
+function Birds() {
+  return (
+    <g
+      fill="none"
+      stroke="#0E0868"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      opacity="0.22"
+    >
+      <path d="M0 0c7-7 13-7 20 0" />
+      <path d="M34 12c6-6 11-6 17 0" />
+      <path d="M14 26c5-5 9-5 14 0" />
+    </g>
+  );
+}
+
+function FieldRows({ d }) {
+  return (
+    <g fill="none" stroke="#0E0868" strokeWidth="2" opacity="0.09" strokeLinecap="round">
+      {d.map((path) => (
+        <path key={path} d={path} />
+      ))}
+    </g>
+  );
+}
+
 function Clouds() {
   return (
     <g className="journey-clouds" fill="#FFFFFF" opacity="0.78">
@@ -121,9 +159,39 @@ function Road({ id, surface, center }) {
 export function JourneyLandscape({ label }) {
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const artRef = useRef(null);
+
+  useEffect(() => {
+    const node = artRef.current;
+    if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = node.getBoundingClientRect();
+      const viewport = window.innerHeight || 1;
+      const span = viewport + rect.height;
+      const progress = Math.min(1, Math.max(0, (viewport - rect.top) / span));
+      node.style.setProperty('--jp', (progress - 0.5).toFixed(4));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
 
   return (
-    <div className="journey-art" role="img" aria-label={label}>
+    <div className="journey-art" role="img" aria-label={label} ref={artRef}>
       <svg
         className="journey-art-svg journey-art-desktop"
         viewBox="0 0 1440 560"
@@ -156,12 +224,41 @@ export function JourneyLandscape({ label }) {
         </defs>
 
         <rect width="1440" height="560" fill={`url(#${uid}-d-sky)`} />
-        <circle cx="890" cy="86" r="170" className="journey-sun" fill={`url(#${uid}-d-sun)`} />
-        <circle cx="890" cy="86" r="54" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
-        <Clouds />
+        <g className="journey-parallax" style={{ '--depth': 12 }}>
+          <circle cx="890" cy="86" r="170" className="journey-sun" fill={`url(#${uid}-d-sun)`} />
+          <circle cx="890" cy="86" r="54" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
+        </g>
+        <g className="journey-parallax" style={{ '--depth': 26 }}>
+          <Clouds />
+        </g>
+        <g transform="translate(584 126)">
+          <g className="journey-parallax" style={{ '--depth': 34 }}>
+            <Birds />
+          </g>
+        </g>
 
+        <g className="journey-parallax" style={{ '--depth': -14 }}>
+          <path d="M0 340C150 286 330 300 520 342s330 44 470 2 300-70 450-38v214H0Z" fill="#E4F7FE" />
+        </g>
         <path d="M0 388C180 316 338 330 520 378s330 54 474 4 288-92 446-52v230H0Z" fill={`url(#${uid}-d-hill)`} />
         <path d="M0 452c190-46 340-24 508 16s334 46 496-2 294-64 436-28v122H0Z" fill={`url(#${uid}-d-ground)`} />
+
+        <FieldRows
+          d={[
+            'M846 472c120-16 240-12 360 8',
+            'M868 496c110-12 220-8 330 10',
+            'M176 494c80-12 160-10 240 2',
+          ]}
+        />
+        <g transform="translate(252 452)">
+          <TreeShape scale={1.1} />
+        </g>
+        <g transform="translate(1226 438)">
+          <TreeShape scale={1.35} />
+        </g>
+        <g transform="translate(806 484)">
+          <TreeShape scale={0.85} />
+        </g>
 
         <Road
           id={`${uid}-d`}
@@ -243,16 +340,36 @@ export function JourneyLandscape({ label }) {
         </defs>
 
         <rect width="760" height="520" fill={`url(#${uid}-m-sky)`} />
-        <circle cx="340" cy="120" r="118" className="journey-sun" fill={`url(#${uid}-m-sun)`} />
-        <circle cx="340" cy="120" r="38" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
-        <g className="journey-clouds" fill="#FFFFFF" opacity="0.8">
-          <rect x="82" y="76" width="72" height="18" rx="9" />
-          <rect x="100" y="63" width="38" height="18" rx="9" />
-          <rect x="388" y="48" width="58" height="15" rx="7.5" />
+        <g className="journey-parallax" style={{ '--depth': 12 }}>
+          <circle cx="340" cy="120" r="118" className="journey-sun" fill={`url(#${uid}-m-sun)`} />
+          <circle cx="340" cy="120" r="38" fill="#F4FDFF" stroke="#BEEBF8" strokeWidth="2" />
+        </g>
+        <g className="journey-parallax" style={{ '--depth': 24 }}>
+          <g className="journey-clouds" fill="#FFFFFF" opacity="0.8">
+            <rect x="82" y="76" width="72" height="18" rx="9" />
+            <rect x="100" y="63" width="38" height="18" rx="9" />
+            <rect x="388" y="48" width="58" height="15" rx="7.5" />
+          </g>
+        </g>
+        <g transform="translate(128 74)">
+          <g className="journey-parallax" style={{ '--depth': 32 }}>
+            <Birds />
+          </g>
         </g>
 
+        <g className="journey-parallax" style={{ '--depth': -12 }}>
+          <path d="M0 318c96-44 204-44 312-12s156 30 234 0 136-38 214-14v228H0Z" fill="#E4F7FE" />
+        </g>
         <path d="M0 356c104-56 194-58 286-30s158 42 236 4 152-66 238-36v226H0Z" fill={`url(#${uid}-m-hill)`} />
         <path d="M0 430c108-34 190-16 286 14s176 34 250-4 142-44 224-18v98H0Z" fill={`url(#${uid}-m-ground)`} />
+
+        <FieldRows d={['M392 452c70-10 150-8 220 4', 'M150 470c56-8 112-6 168 4']} />
+        <g transform="translate(148 434) scale(0.9)">
+          <TreeShape scale={1} />
+        </g>
+        <g transform="translate(646 402) scale(0.95)">
+          <TreeShape scale={1} />
+        </g>
 
         <Road
           id={`${uid}-m`}

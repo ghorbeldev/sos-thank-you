@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BadgeCheck,
   CheckCircle2,
+  Flag,
   Info,
   Lock,
   RefreshCw,
-  Sparkles,
   Ticket,
   TrendingUp,
   Users,
@@ -14,53 +14,7 @@ import { DEMO_TOTAL_TARGET } from '../lib/content';
 import { formatDT, formatNumber } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { DataIcon } from './DataIcon';
-
-const MOSAIC_COLS = 28;
-const MOSAIC_ROWS = 15;
-
-const ROOF_SPANS = [
-  [12, 15],
-  [10, 17],
-  [8, 19],
-  [6, 21],
-  [4, 23],
-];
-
-const MOSAIC_CELLS = (() => {
-  const shape = [];
-  for (let row = 0; row < 5; row += 1) {
-    const [start, end] = ROOF_SPANS[row];
-    for (let col = start; col <= end; col += 1) shape.push({ row, col });
-  }
-  for (let row = 5; row < 14; row += 1) {
-    for (let col = 4; col <= 23; col += 1) {
-      const isDoor = row >= 10 && col >= 12 && col <= 15;
-      const isWindow =
-        (row === 6 || row === 7) &&
-        ((col >= 6 && col <= 8) ||
-          (col >= 10 && col <= 11) ||
-          (col >= 16 && col <= 17) ||
-          (col >= 19 && col <= 21));
-      if (!isDoor && !isWindow) shape.push({ row, col });
-    }
-  }
-  for (let col = 2; col <= 25; col += 1) shape.push({ row: 14, col });
-
-  const keys = new Set(shape.map((cell) => `${cell.row}-${cell.col}`));
-  const boundary = [];
-  const interior = [];
-  shape.forEach((cell) => {
-    const isEdge =
-      !keys.has(`${cell.row - 1}-${cell.col}`) ||
-      !keys.has(`${cell.row + 1}-${cell.col}`) ||
-      !keys.has(`${cell.row}-${cell.col - 1}`) ||
-      !keys.has(`${cell.row}-${cell.col + 1}`);
-    if (isEdge) boundary.push(cell);
-    else interior.push(cell);
-  });
-
-  return [...boundary, ...interior];
-})();
+import { LivingMosaic } from './LivingMosaic';
 
 function useAnimatedNumber(value, duration = 1100) {
   const [display, setDisplay] = useState(value);
@@ -95,62 +49,6 @@ function useAnimatedNumber(value, duration = 1100) {
   return display;
 }
 
-function SchoolMosaic({ revealCount, pulseIndex, ariaLabel }) {
-  const id = useId().replace(/:/g, '');
-  const gradientA = `${id}-mosaic-a`;
-  const gradientB = `${id}-mosaic-b`;
-  const glow = `${id}-mosaic-glow`;
-
-  return (
-    <svg
-      className="mosaic-svg"
-      viewBox={`0 0 ${MOSAIC_COLS} ${MOSAIC_ROWS}`}
-      role="img"
-      aria-label={ariaLabel}
-    >
-      <defs>
-        <linearGradient id={gradientA} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#00AEEF" />
-          <stop offset="100%" stopColor="#7CDDFF" />
-        </linearGradient>
-        <linearGradient id={gradientB} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#0077CC" />
-          <stop offset="100%" stopColor="#38C6FA" />
-        </linearGradient>
-        <radialGradient id={glow} cx="50%" cy="55%" r="60%">
-          <stop offset="0%" stopColor="rgba(0,174,239,0.32)" />
-          <stop offset="100%" stopColor="rgba(0,174,239,0)" />
-        </radialGradient>
-      </defs>
-
-      <rect x="0" y="0" width={MOSAIC_COLS} height={MOSAIC_ROWS} fill={`url(#${glow})`} />
-
-      {MOSAIC_CELLS.map((cell, index) => {
-        const on = index < revealCount;
-        const tone = (cell.row + cell.col) % 3 === 0 ? 'tone-b' : 'tone-a';
-        const isNew = on && index === pulseIndex;
-        return (
-          <rect
-            key={`${cell.row}-${cell.col}`}
-            className={`mosaic-cell ${on ? 'is-on' : ''} ${tone} ${
-              isNew ? 'is-new' : ''
-            }`}
-            x={cell.col + 0.07}
-            y={cell.row + 0.07}
-            width={0.86}
-            height={0.86}
-            rx={0.16}
-            style={{
-              '--cell-delay': `${Math.min(900, index * 3)}ms`,
-              '--on-fill': `url(#${tone === 'tone-b' ? gradientB : gradientA})`,
-            }}
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
 export function ImpactTracker({
   total,
   scans,
@@ -164,12 +62,10 @@ export function ImpactTracker({
   const displayedTotal = useAnimatedNumber(total);
   const pct = Math.min(100, (total / DEMO_TOTAL_TARGET) * 100);
   const roundedPct = Math.round(pct);
-  const revealCount = Math.round((pct / 100) * MOSAIC_CELLS.length);
   const unlockedCount = impact.milestones.filter(
     (milestone) => total >= milestone.threshold,
   ).length;
 
-  const [pulseIndex, setPulseIndex] = useState(-1);
   const [joined, setJoined] = useState(false);
   const [fresh, setFresh] = useState([]);
   const [surge, setSurge] = useState(false);
@@ -189,15 +85,9 @@ export function ImpactTracker({
 
   useEffect(() => {
     if (!joinSignal) return undefined;
-    setPulseIndex(Math.max(0, Math.min(revealCount - 1, MOSAIC_CELLS.length - 1)));
     setJoined(true);
-    const pulseTimer = setTimeout(() => setPulseIndex(-1), 2200);
     const joinTimer = setTimeout(() => setJoined(false), 6500);
-    return () => {
-      clearTimeout(pulseTimer);
-      clearTimeout(joinTimer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => clearTimeout(joinTimer);
   }, [joinSignal]);
 
   useEffect(() => {
@@ -263,40 +153,50 @@ export function ImpactTracker({
               {formatNumber(roundedPct)}%
             </span>
           </div>
-          <div
-            className="progress-track"
-            role="progressbar"
-            aria-valuemin="0"
-            aria-valuemax={DEMO_TOTAL_TARGET}
-            aria-valuenow={Math.round(total)}
-            aria-label={impact.progressAria}
-          >
+          <div className="progress-route">
             <div
-              className={`progress-fill ${surge ? 'is-pulsing' : ''}`}
-              style={{ width: `${Math.max(1, pct)}%` }}
-            />
-            {surge && (
+              className="progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax={DEMO_TOTAL_TARGET}
+              aria-valuenow={Math.round(total)}
+              aria-label={impact.progressAria}
+            >
+              <div
+                className={`progress-fill ${surge ? 'is-pulsing' : ''}`}
+                style={{ width: `${Math.max(1, pct)}%` }}
+              />
               <span
-                className="progress-burst"
+                className="progress-head"
                 style={{ insetInlineStart: `${Math.max(1, pct)}%` }}
                 aria-hidden="true"
               />
-            )}
-            {impact.milestones
-              .filter((milestone) => milestone.threshold < DEMO_TOTAL_TARGET)
-              .map((milestone, index) => (
+              {surge && (
                 <span
-                  key={milestone.id}
-                  className={`progress-tick ${
-                    total >= milestone.threshold ? 'is-reached' : ''
-                  }`}
-                  style={{
-                    insetInlineStart: `${(milestone.threshold / DEMO_TOTAL_TARGET) * 100}%`,
-                    '--tick-delay': `${index * 120}ms`,
-                  }}
+                  className="progress-burst"
+                  style={{ insetInlineStart: `${Math.max(1, pct)}%` }}
                   aria-hidden="true"
                 />
-              ))}
+              )}
+              {impact.milestones
+                .filter((milestone) => milestone.threshold < DEMO_TOTAL_TARGET)
+                .map((milestone, index) => (
+                  <span
+                    key={milestone.id}
+                    className={`progress-tick ${
+                      total >= milestone.threshold ? 'is-reached' : ''
+                    }`}
+                    style={{
+                      insetInlineStart: `${(milestone.threshold / DEMO_TOTAL_TARGET) * 100}%`,
+                      '--tick-delay': `${index * 120}ms`,
+                    }}
+                    aria-hidden="true"
+                  />
+                ))}
+            </div>
+            <span className="progress-flag" aria-hidden="true">
+              <Flag size={12} />
+            </span>
           </div>
           <div className="progress-scale">
             <span>{formatDT(0, lang)}</span>
@@ -339,29 +239,14 @@ export function ImpactTracker({
             <span className="mosaic-pct">{formatNumber(roundedPct)}%</span>
           </div>
 
-          <div className="mosaic-stage">
-            <SchoolMosaic
-              revealCount={revealCount}
-              pulseIndex={pulseIndex}
-              ariaLabel={impact.mosaicAria.replace('{pct}', formatNumber(roundedPct))}
-            />
-            <span
-              className={`mosaic-shine ${joined ? 'is-active' : ''}`}
-              aria-hidden="true"
-            />
-            <div className={`mosaic-sparks ${joined ? 'is-active' : ''}`} aria-hidden="true">
-              {Array.from({ length: 6 }, (_, index) => (
-                <Sparkles key={index} size={14} />
-              ))}
-            </div>
-            <div className={`mosaic-join ${joined ? 'is-visible' : ''}`} aria-live="polite">
-              <span className="mosaic-join-title">
-                <Sparkles size={15} aria-hidden="true" />
-                {impact.joinMessage}
-              </span>
-              <span className="mosaic-join-note">{impact.joinNote}</span>
-            </div>
-          </div>
+          <LivingMosaic
+            progress={pct / 100}
+            ariaLabel={impact.mosaicAria.replace('{pct}', formatNumber(roundedPct))}
+            joined={joined}
+            joinMessage={impact.joinMessage}
+            joinNote={impact.joinNote}
+            hotspots={impact.mosaicHotspots}
+          />
 
           <div className="mosaic-foot">
             <span className="mosaic-caption">{impact.progressCaption}</span>
